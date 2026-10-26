@@ -1,4 +1,5 @@
 const { openTextInTextEdit } = require('../utils/open-text-in-textedit')
+const { getHeartbeatOpenModeLabel } = require('../platform')
 
 const OPEN_HEARTBEAT_FAILURE_DETAILS_ACTION = 'open-heartbeat-failure-details'
 
@@ -49,18 +50,18 @@ const openHeartbeatFailureDetails = async ({
   try {
     const result = await openTextInTextEditFn({ text: message })
 
-    logger.log('Opened heartbeat failure details in TextEdit', {
+    logger.log('Opened heartbeat failure details in the default editor', {
       targetPath: result.targetPath,
       textLength: message.length
     })
 
     return {
       ok: true,
-      mode: 'textedit',
+      mode: getHeartbeatOpenModeLabel(),
       targetPath: result.targetPath
     }
   } catch (error) {
-    logger.error('Failed to open heartbeat failure details in TextEdit', {
+    logger.error('Failed to open heartbeat failure details in the default editor', {
       error: error?.message || String(error),
       textLength: message.length
     })

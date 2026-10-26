@@ -74,3 +74,15 @@ test('shouldOpenSettingsOnReady opens on regular darwin launch', () => {
         true
     );
 });
+
+test('shouldOpenSettingsOnReady opens on regular Windows launch', () => {
+    assert.equal(
+        shouldOpenSettingsOnReady({
+            isE2E: false,
+            platform: 'win32',
+            wasOpenedAtLogin: false,
+            hasOpenSettingsLaunchArg: false
+        }),
+        true
+    );
+});

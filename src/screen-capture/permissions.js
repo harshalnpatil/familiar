@@ -22,7 +22,7 @@ function getE2EScreenRecordingPermissionStatus() {
   }
 
   if (process.platform !== 'darwin') {
-    return 'unavailable';
+    return process.platform === 'win32' ? 'granted' : 'unavailable';
   }
 
   return 'granted';
@@ -61,10 +61,10 @@ async function requestScreenRecordingPermission() {
 
   if (process.platform !== 'darwin') {
     return {
-      ok: false,
-      permissionStatus: 'unavailable',
-      granted: false,
-      message: 'Screen Recording permissions are only available on macOS.'
+      ok: process.platform === 'win32',
+      permissionStatus: process.platform === 'win32' ? 'granted' : 'unavailable',
+      granted: process.platform === 'win32',
+      message: process.platform === 'win32' ? null : 'Screen Recording permissions are only available on macOS.'
     };
   }
 
@@ -100,7 +100,9 @@ async function openScreenRecordingSettings() {
   if (process.platform !== 'darwin') {
     return {
       ok: false,
-      message: 'Screen Recording settings are only available on macOS.'
+      message: process.platform === 'win32'
+        ? 'Screen Recording settings are managed by Windows.'
+        : 'Screen Recording settings are only available on macOS.'
     };
   }
 

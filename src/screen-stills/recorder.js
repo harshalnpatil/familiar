@@ -744,11 +744,11 @@ function createRecorder(options = {}) {
         try {
           beforeSnapshot = await detectWindowSnapshot({ activeWindowDetector });
         } catch (error) {
-          logger.warn('Skipping still capture because visible window detection failed before capture', {
+          logger.warn('Visible window detection failed before capture; continuing without app context', {
             error: error?.message || String(error),
             sessionId: sessionStore?.sessionId || null
           });
-          return;
+          beforeSnapshot = null;
         }
       }
 
@@ -796,11 +796,11 @@ function createRecorder(options = {}) {
           try {
             afterSnapshot = await detectWindowSnapshot({ activeWindowDetector });
           } catch (error) {
-            logger.warn('Skipping still capture because visible window detection failed after capture', {
+            logger.warn('Visible window detection failed after capture; continuing without app context', {
               error: error?.message || String(error),
               sessionId: sessionStore?.sessionId || null
             });
-            return;
+            afterSnapshot = null;
           }
         }
         if (beforeSnapshot && afterSnapshot) {
@@ -817,11 +817,11 @@ function createRecorder(options = {}) {
           try {
             afterSnapshot = await detectWindowSnapshot({ activeWindowDetector });
           } catch (error) {
-            logger.warn('Skipping fake still capture because visible window detection failed after capture', {
+            logger.warn('Fake still capture window detection failed after capture; continuing without app context', {
               error: error?.message || String(error),
               sessionId: sessionStore?.sessionId || null
             });
-            return;
+            afterSnapshot = null;
           }
         }
         if (beforeSnapshot && afterSnapshot) {

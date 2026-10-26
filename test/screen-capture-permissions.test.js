@@ -125,6 +125,52 @@ test('requestScreenRecordingPermission returns unavailable on non-darwin', async
   }
 })
 
+test('requestScreenRecordingPermission auto-grants on Windows', async () => {
+  const originalLoad = Module._load
+  const calls = []
+
+  const stubElectron = {
+    systemPreferences: {
+      askForMediaAccess: () => {
+        calls.push('askForMediaAccess')
+        return true
+      },
+      getMediaAccessStatus: () => {
+        calls.push('getMediaAccessStatus')
+        return 'granted'
+      }
+    },
+    shell: {}
+  }
+
+  Module._load = function (request, parent, isMain) {
+    if (request === 'electron') {
+      return stubElectron
+    }
+    return originalLoad.call(this, request, parent, isMain)
+  }
+
+  try {
+    const restored = await withProcessPlatform('win32', async () => {
+      resetModule('../src/screen-capture/permissions')
+      const { requestScreenRecordingPermission } = require('../src/screen-capture/permissions')
+
+      const result = await requestScreenRecordingPermission()
+
+      assert.equal(result.ok, true)
+      assert.equal(result.permissionStatus, 'granted')
+      assert.equal(result.granted, true)
+      assert.equal(calls.length, 0)
+    })
+    if (!restored) {
+      return
+    }
+  } finally {
+    Module._load = originalLoad
+    resetModule('../src/screen-capture/permissions')
+  }
+})
+
 test('requestScreenRecordingPermission auto-grants in E2E mode on darwin', async () => {
   const originalLoad = Module._load
   const askForMediaAccessCalls = []

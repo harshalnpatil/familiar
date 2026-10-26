@@ -7,7 +7,18 @@ const { spawnSync } = require('node:child_process')
 const { RULES } = require('../src/security/rg-redaction-rules')
 
 const getBundledRgCandidate = () => {
-  const archSuffix = process.arch === 'arm64' ? 'darwin-arm64' : process.arch === 'x64' ? 'darwin-x64' : ''
+  const archSuffix =
+    process.platform === 'win32'
+      ? process.arch === 'arm64'
+        ? 'win32-arm64.exe'
+        : process.arch === 'x64'
+          ? 'win32-x64.exe'
+          : ''
+      : process.arch === 'arm64'
+        ? 'darwin-arm64'
+        : process.arch === 'x64'
+          ? 'darwin-x64'
+          : ''
   if (!archSuffix) {
     return ''
   }

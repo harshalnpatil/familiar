@@ -98,6 +98,25 @@ test('initializeAutoUpdater disables when running E2E', () => {
     resetUpdatesModule();
 });
 
+test('initializeAutoUpdater disables on unsupported platforms', () => {
+    const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
+    if (!originalPlatform || !originalPlatform.configurable) {
+        return;
+    }
+
+    Object.defineProperty(process, 'platform', { ...originalPlatform, value: 'linux' });
+    const { restore } = stubModules({ isPackaged: true });
+    resetUpdatesModule();
+    const updates = require('../src/updates');
+
+    const result = updates.initializeAutoUpdater({ isE2E: false, isCI: false });
+    assert.equal(result.enabled, false);
+
+    restore();
+    resetUpdatesModule();
+    Object.defineProperty(process, 'platform', originalPlatform);
+});
+
 test('checkForUpdates returns disabled when auto-updates are off', async () => {
     const { restore } = stubModules({ isPackaged: false });
     resetUpdatesModule();

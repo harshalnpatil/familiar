@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "fI0hE1c0VqA=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\harsh\\Documents\\building_cursor_2026_02_06\\ai_rewind\\familiar\\scripts\\windows-ai-ocr-helper\\Familiar.WindowsAiOcrHelper.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\harsh\\.nuget\\packages\\microsoft.web.webview2\\1.0.2903.40\\microsoft.web.webview2.1.0.2903.40.nupkg.sha512",
+    "C:\\Users\\harsh\\.nuget\\packages\\microsoft.windows.sdk.buildtools\\10.0.22621.756\\microsoft.windows.sdk.buildtools.10.0.22621.756.nupkg.sha512",
+    "C:\\Users\\harsh\\.nuget\\packages\\microsoft.windowsappsdk\\1.7.260224002\\microsoft.windowsappsdk.1.7.260224002.nupkg.sha512",
+    "C:\\Users\\harsh\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.22621.56\\microsoft.windows.sdk.net.ref.10.0.22621.56.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -5,6 +5,7 @@ const {
   OPEN_HEARTBEAT_FAILURE_DETAILS_ACTION,
   openHeartbeatFailureDetails
 } = require('../../src/heartbeats/failure-details')
+const { getHeartbeatOpenModeLabel } = require('../../src/platform')
 
 test('openHeartbeatFailureDetails opens the failure text in TextEdit', async () => {
   const logCalls = []
@@ -24,11 +25,11 @@ test('openHeartbeatFailureDetails opens the failure text in TextEdit', async () 
   assert.equal(OPEN_HEARTBEAT_FAILURE_DETAILS_ACTION, 'open-heartbeat-failure-details')
   assert.deepEqual(result, {
     ok: true,
-    mode: 'textedit',
+    mode: getHeartbeatOpenModeLabel(),
     targetPath: '/tmp/33.txt'
   })
   assert.equal(logCalls.length, 1)
-  assert.equal(logCalls[0][0], 'Opened heartbeat failure details in TextEdit')
+  assert.equal(logCalls[0][0], 'Opened heartbeat failure details in the default editor')
 })
 
 test('openHeartbeatFailureDetails records an E2E event instead of opening TextEdit', async () => {

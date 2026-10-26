@@ -59,6 +59,7 @@ const { openFileInTextEdit } = require('./utils/open-in-textedit');
 const { createRetentionChangeTrigger } = require('./storage/retention-change-trigger');
 const { moveFamiliarFolder } = require('./context-folder/move');
 const { createMoveContextFolderHandler } = require('./context-folder/move-handler');
+const { isMacOS, isWindows } = require('./platform');
 
 const trayIconPath = path.join(__dirname, 'icon_white_owl.png');
 
@@ -132,6 +133,7 @@ const maybeE2EToast = (payload = {}) => {
 
 const isE2E = process.env.FAMILIAR_E2E === '1';
 const isCI = process.env.CI === 'true' || process.env.CI === '1';
+const supportsTrayRuntime = isMacOS || isWindows;
 const { isPrimaryInstance, hasOpenSettingsLaunchArg } = initializeProcessOwnership({
     app,
     isE2E,
@@ -902,7 +904,7 @@ const registerMainProcessIpc = () => {
 
     ipcMain.handle('e2e:textedit:events', (_event, options = {}) => {
         if (!isE2E) {
-            return { ok: false, message: 'TextEdit E2E action is only available in E2E mode.' };
+            return { ok: false, message: 'Editor-open E2E action is only available in E2E mode.' };
         }
 
         const clear = options?.clear === true;
@@ -919,15 +921,15 @@ if (isPrimaryInstance) {
     registerMainProcessIpc();
 
     app.whenReady().then(async () => {
-        if (process.platform !== 'darwin' && !isE2E) {
-            console.error('Familiar desktop app is macOS-only right now.');
+        if (!supportsTrayRuntime && !isE2E) {
+            console.error('Familiar desktop app currently supports macOS and Windows.');
             app.quit();
             return;
         }
 
         await ensureFamiliarSkillAlignment();
 
-        const shouldInitializeRecording = process.platform === 'darwin' || isE2E;
+        const shouldInitializeRecording = supportsTrayRuntime || isE2E;
         if (shouldInitializeRecording) {
             presenceMonitor = createPresenceMonitor({ logger: console });
             if (pauseDurationOverrideMs) {
@@ -1015,15 +1017,21 @@ if (isPrimaryInstance) {
 
         let wasOpenedAtLogin = false;
 
-        if (process.platform === 'darwin') {
+        if (supportsTrayRuntime) {
             try {
                 const loginItemSettings = app.getLoginItemSettings();
                 wasOpenedAtLogin = loginItemSettings?.wasOpenedAtLogin === true;
             } catch (error) {
                 console.warn('Failed to read login item settings', error);
             }
-            enterBackgroundMode();
-            app.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
+            if (isMacOS) {
+                enterBackgroundMode();
+            }
+            app.setLoginItemSettings(
+                isMacOS
+                    ? { openAtLogin: true, openAsHidden: true }
+                    : { openAtLogin: true }
+            );
 
             createTray();
             const updateState = initializeAutoUpdater({ isE2E, isCI });
@@ -1105,7 +1113,7 @@ app.on('render-process-gone', (_event, details) => {
 });
 
 app.on('window-all-closed', (event) => {
-    if (process.platform === 'darwin') {
+    if (supportsTrayRuntime) {
         if (isQuitting || app.isQuittingForUpdate) {
             return;
         }

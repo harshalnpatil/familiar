@@ -21,6 +21,10 @@ test('package scripts build mac dist for both arm64 and x64', () => {
         packageJson.scripts['dist:mac:x64'],
         'npm run clean && npm run build:apple-vision-ocr && npm run build:active-window-detector && npm run build:rg-bundle && npm run css:build && electron-builder --mac --x64'
     );
+    assert.equal(
+        packageJson.scripts['dist:win'],
+        'npm run clean && npm run build:windows-ai-ocr-helper && npm run css:build && electron-builder --win nsis'
+    );
 });
 
 test('Apple Vision OCR build script compiles universal helper', () => {
@@ -42,7 +46,15 @@ test('package includes bundled rg resources and build script', () => {
 
     assert.equal(packageJson.scripts['build:rg-bundle'], 'bash scripts/build-rg-bundle.sh');
     assert.equal(
-        resources.some(
+        packageJson.scripts['build:windows-ai-ocr-helper'],
+        'powershell -ExecutionPolicy Bypass -File scripts/build-windows-ai-ocr-helper.ps1'
+    );
+    assert.equal(
+        resources.some((resource) => resource.from === 'scripts/bin/rg' && resource.to === 'rg'),
+        true
+    );
+    assert.equal(
+        packageJson.build?.mac?.extraResources?.some(
             (resource) =>
                 resource.from === 'scripts/bin/familiar-ocr-helper' &&
                 resource.to === 'familiar-ocr-helper'
@@ -50,7 +62,11 @@ test('package includes bundled rg resources and build script', () => {
         true
     );
     assert.equal(
-        resources.some((resource) => resource.from === 'scripts/bin/rg' && resource.to === 'rg'),
+        packageJson.build?.win?.extraResources?.some(
+            (resource) =>
+                resource.from === 'scripts/bin/familiar-windows-ocr-helper.exe' &&
+                resource.to === 'familiar-windows-ocr-helper.exe'
+        ),
         true
     );
 });

@@ -2,6 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { openHeartbeatRunTarget } = require('../../src/heartbeats/open-run-target')
+const { getHeartbeatOpenModeLabel } = require('../../src/platform')
 
 test('openHeartbeatRunTarget opens completed heartbeat output in TextEdit', async () => {
   const openCalls = []
@@ -25,7 +26,7 @@ test('openHeartbeatRunTarget opens completed heartbeat output in TextEdit', asyn
   assert.deepEqual(openCalls, ['/tmp/heartbeat.md'])
   assert.deepEqual(result, {
     ok: true,
-    mode: 'textedit',
+    mode: getHeartbeatOpenModeLabel(),
     heartbeatId: 'hb-1',
     status: 'completed',
     targetPath: '/tmp/heartbeat.md'
@@ -52,7 +53,7 @@ test('openHeartbeatRunTarget opens failed heartbeat details in TextEdit', async 
       detailCalls.push(payload)
       return {
         ok: true,
-        mode: 'textedit',
+        mode: getHeartbeatOpenModeLabel(),
         targetPath: '/tmp/failure.txt'
       }
     }
@@ -65,7 +66,7 @@ test('openHeartbeatRunTarget opens failed heartbeat details in TextEdit', async 
   assert.equal(detailCalls[0].logger, logger)
   assert.deepEqual(result, {
     ok: true,
-    mode: 'textedit',
+    mode: getHeartbeatOpenModeLabel(),
     targetPath: '/tmp/failure.txt',
     heartbeatId: 'hb-2',
     status: 'failed'
@@ -90,7 +91,7 @@ test('openHeartbeatRunTarget records failed heartbeat details in E2E mode', asyn
     },
     openHeartbeatFailureDetailsFn: async ({ data, isE2E }) => ({
       ok: true,
-      mode: isE2E ? 'e2e' : 'textedit',
+      mode: isE2E ? 'e2e' : getHeartbeatOpenModeLabel(),
       text: data.message
     })
   })

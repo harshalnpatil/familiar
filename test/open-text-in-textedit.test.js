@@ -44,6 +44,6 @@ test('openTextInTextEdit rejects blank text', async () => {
       writeFileFn: async () => {},
       openFileInTextEditFn: async () => {}
     }),
-    /text is required to open TextEdit/
+    /text is required to open the file/
   )
 })
