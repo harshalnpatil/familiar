@@ -24,6 +24,15 @@ const fileExists = async (candidatePath) => {
 }
 
 const getArchSuffix = (arch) => {
+  if (process.platform === 'win32') {
+    if (arch === 'arm64') {
+      return 'win32-arm64.exe'
+    }
+    if (arch === 'x64') {
+      return 'win32-x64.exe'
+    }
+    return ''
+  }
   if (arch === 'arm64') {
     return 'darwin-arm64'
   }
@@ -63,10 +72,16 @@ const resolveRgBinaryPath = async () => {
     return devCandidate
   }
 
+  const localDevCandidate = path.join(repoRoot, 'scripts', 'bin', 'rg', binaryName)
+  if (await fileExists(localDevCandidate)) {
+    return localDevCandidate
+  }
+
   console.warn('RG redaction binary not found', {
     env: envOverride || null,
     resourcesPath: resourcesPath || null,
     devCandidate,
+    localDevCandidate,
     arch: process.arch
   })
 

@@ -65,6 +65,7 @@ const {
     getSensitiveFeatureCapability,
     isSensitiveFeatureSupported
 } = require('./platform/capabilities');
+const { isMacOS } = require('./platform');
 
 const trayIconPath = path.join(__dirname, 'icon_white_owl.png');
 
@@ -920,7 +921,7 @@ const registerMainProcessIpc = () => {
 
     ipcMain.handle('e2e:textedit:events', (_event, options = {}) => {
         if (!isE2E) {
-            return { ok: false, message: 'TextEdit E2E action is only available in E2E mode.' };
+            return { ok: false, message: 'Editor-open E2E action is only available in E2E mode.' };
         }
 
         const clear = options?.clear === true;
@@ -1049,8 +1050,14 @@ if (isPrimaryInstance) {
             } catch (error) {
                 console.warn('Failed to read login item settings', error);
             }
-            enterBackgroundMode();
-            app.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
+            if (isMacOS) {
+                enterBackgroundMode();
+            }
+            app.setLoginItemSettings(
+                isMacOS
+                    ? { openAtLogin: true, openAsHidden: true }
+                    : { openAtLogin: true }
+            );
 
             createTray();
             const updateState = initializeAutoUpdater({ isE2E, isCI });

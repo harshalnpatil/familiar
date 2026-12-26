@@ -1,5 +1,6 @@
 const { openFileInTextEdit } = require('../utils/open-in-textedit')
 const { openHeartbeatFailureDetails } = require('./failure-details')
+const { getHeartbeatOpenModeLabel } = require('../platform')
 
 const toSafeString = (value) => (typeof value === 'string' ? value.trim() : '')
 
@@ -60,7 +61,7 @@ const openHeartbeatRunTarget = async ({
       })
     }
 
-    logger.log('Captured TextEdit open for E2E', {
+    logger.log('Captured heartbeat target open for E2E', {
       heartbeatId,
       status,
       targetPath
@@ -85,7 +86,7 @@ const openHeartbeatRunTarget = async ({
 
   return {
     ok: true,
-    mode: 'textedit',
+    mode: getHeartbeatOpenModeLabel(),
     heartbeatId,
     status,
     targetPath

@@ -11,15 +11,15 @@ test('package scripts build windows dist for all, x64, and arm64', () => {
 
     assert.equal(
         packageJson.scripts['dist:win'],
-        'npm run clean && npm run css:build && electron-builder --win --x64 --arm64'
+        'npm run clean && npm run build:windows-ai-ocr-helper && npm run css:build && electron-builder --win --x64 --arm64'
     );
     assert.equal(
         packageJson.scripts['dist:win:x64'],
-        'npm run clean && npm run css:build && electron-builder --win --x64'
+        'npm run clean && npm run build:windows-ai-ocr-helper && npm run css:build && electron-builder --win --x64'
     );
     assert.equal(
         packageJson.scripts['dist:win:arm64'],
-        'npm run clean && npm run css:build && electron-builder --win --arm64'
+        'npm run clean && npm run build:windows-ai-ocr-helper && npm run css:build && electron-builder --win --arm64'
     );
 });
 

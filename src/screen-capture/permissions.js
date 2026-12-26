@@ -41,6 +41,10 @@ function getScreenRecordingPermissionStatus() {
   if (!isSensitiveFeatureSupported(SENSITIVE_FEATURES.SCREEN_RECORDING_PERMISSION)) {
     return 'unavailable';
   }
+  if (process.platform !== 'darwin') {
+    // Windows has no system screen-recording permission state to query.
+    return 'unavailable';
+  }
   try {
     return systemPreferences.getMediaAccessStatus('screen');
   } catch (error) {
@@ -69,6 +73,16 @@ async function requestScreenRecordingPermission() {
       permissionStatus: 'unavailable',
       granted: false,
       message: 'Screen Recording permissions are only available on macOS.'
+    };
+  }
+
+  if (process.platform !== 'darwin') {
+    // Windows grants screen recording by default; no permission request is needed.
+    return {
+      ok: true,
+      permissionStatus: 'granted',
+      granted: true,
+      message: null
     };
   }
 
@@ -104,7 +118,9 @@ async function openScreenRecordingSettings() {
   if (!isSensitiveFeatureSupported(SENSITIVE_FEATURES.SCREEN_RECORDING_SETTINGS)) {
     return {
       ok: false,
-      message: 'Screen Recording settings are only available on macOS.'
+      message: process.platform === 'win32'
+        ? 'Screen Recording settings are managed by Windows.'
+        : 'Screen Recording settings are only available on macOS.'
     };
   }
 

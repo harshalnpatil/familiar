@@ -8,6 +8,7 @@ test('openFileInTextEdit invokes macOS open with TextEdit', async () => {
 
   const result = await openFileInTextEdit({
     targetPath: '/tmp/heartbeat.md',
+    platform: 'darwin',
     execFileFn: (command, args, callback) => {
       calls.push({ command, args })
       callback(null)
@@ -26,12 +27,36 @@ test('openFileInTextEdit invokes macOS open with TextEdit', async () => {
   })
 })
 
+test('openFileInTextEdit invokes the Windows shell opener on win32', async () => {
+  const calls = []
+
+  const result = await openFileInTextEdit({
+    targetPath: 'C:\\temp\\heartbeat.md',
+    platform: 'win32',
+    execFileFn: (command, args, callback) => {
+      calls.push({ command, args })
+      callback(null)
+    }
+  })
+
+  assert.deepEqual(calls, [
+    {
+      command: 'cmd',
+      args: ['/c', 'start', '', 'C:\\temp\\heartbeat.md']
+    }
+  ])
+  assert.deepEqual(result, {
+    ok: true,
+    targetPath: 'C:\\temp\\heartbeat.md'
+  })
+})
+
 test('openFileInTextEdit rejects empty target paths', async () => {
   await assert.rejects(
     () => openFileInTextEdit({
       targetPath: '   ',
       execFileFn: () => {}
     }),
-    /targetPath is required to open TextEdit/
+    /targetPath is required to open the file/
   )
 })

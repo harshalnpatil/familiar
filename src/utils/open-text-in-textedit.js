@@ -18,7 +18,7 @@ const openTextInTextEdit = async ({
   openFileInTextEditFn = openFileInTextEdit
 } = {}) => {
   if (typeof text !== 'string' || text.trim().length === 0) {
-    throw new Error('text is required to open TextEdit.')
+    throw new Error('text is required to open the file.')
   }
 
   const targetDir = await mkdtempFn(pathModule.join(tmpdirFn(), tempDirPrefix))

@@ -1,40 +1,42 @@
 {
   "name": "familiar-desktopapp",
   "version": "0.0.62",
-  "description": "Familiar menu bar app shell (macOS)",
+  "description": "Familiar desktop app shell (macOS and Windows)",
   "main": "src/main.js",
   "scripts": {
     "clean": "rimraf dist",
     "build:apple-vision-ocr": "bash scripts/build-apple-vision-ocr.sh",
+    "build:windows-ai-ocr-helper": "powershell -ExecutionPolicy Bypass -File scripts/build-windows-ai-ocr-helper.ps1",
     "build:active-window-detector": "bash scripts/build-list-on-screen-apps-helper.sh",
     "build:rg-bundle": "bash scripts/build-rg-bundle.sh",
-    "prestart": "npm run build:apple-vision-ocr && npm run build:active-window-detector && npm run build:rg-bundle && npm run react:build:dashboard",
+    "prepare:runtime": "node scripts/prepare-runtime.js",
+    "prestart": "npm run prepare:runtime",
     "pre-dist:mac": "npm run css:build && npm run react:build:dashboard",
     "dist:mac": "npm run clean && npm run build:apple-vision-ocr && npm run build:active-window-detector && npm run build:rg-bundle && npm run css:build && electron-builder --mac --arm64 --x64",
     "pre-dist:mac:arm64": "npm run css:build && npm run react:build:dashboard",
     "dist:mac:arm64": "npm run clean && npm run build:apple-vision-ocr && npm run build:active-window-detector && npm run build:rg-bundle && npm run css:build && electron-builder --mac --arm64",
     "pre-dist:mac:x64": "npm run css:build && npm run react:build:dashboard",
     "dist:mac:x64": "npm run clean && npm run build:apple-vision-ocr && npm run build:active-window-detector && npm run build:rg-bundle && npm run css:build && electron-builder --mac --x64",
+    "pre-dist:win": "npm run css:build && npm run react:build:dashboard",
+    "dist:win": "npm run clean && npm run build:windows-ai-ocr-helper && npm run css:build && electron-builder --win --x64 --arm64",
+    "pre-dist:win:x64": "npm run css:build && npm run react:build:dashboard",
+    "dist:win:x64": "npm run clean && npm run build:windows-ai-ocr-helper && npm run css:build && electron-builder --win --x64",
+    "pre-dist:win:arm64": "npm run css:build && npm run react:build:dashboard",
+    "dist:win:arm64": "npm run clean && npm run build:windows-ai-ocr-helper && npm run css:build && electron-builder --win --arm64",
     "react:build:dashboard": "esbuild src/dashboard/main.jsx --bundle --format=iife --platform=browser --target=es2020 --define:process.env.NODE_ENV='\"production\"' --outfile=src/dashboard/react-dist/dashboard-react.js",
     "react:watch:dashboard": "esbuild src/dashboard/main.jsx --bundle --format=iife --platform=browser --target=es2020 --define:process.env.NODE_ENV='\"development\"' --sourcemap --outfile=src/dashboard/react-dist/dashboard-react.js --watch",
     "css": "tailwindcss -i ./src/dashboard/input.css -o ./src/dashboard/styles.css --watch",
     "css:build": "tailwindcss -i ./src/dashboard/input.css -o ./src/dashboard/styles.css --minify",
     "start": "npm run rebuild:electron && npm run css:build && electron .",
-    "predev": "npm run build:apple-vision-ocr && npm run build:active-window-detector && npm run build:rg-bundle && npm run react:build:dashboard",
-    "dev": "npm run rebuild:electron && tailwindcss -i ./src/dashboard/input.css -o ./src/dashboard/styles.css --watch & electron .",
+    "predev": "npm run prepare:runtime",
+    "dev": "npm run rebuild:electron && node scripts/dev.js",
     "rebuild:node": "npm rebuild better-sqlite3",
     "rebuild:electron": "npm_config_runtime=electron npm_config_target=40.0.0 npm_config_disturl=https://electronjs.org/headers npm rebuild better-sqlite3 --build-from-source",
     "test": "npm run rebuild:node && find test -name \"*.test.js\" -not -path \"*/e2e/*\" -print0 | xargs -0 node --test",
     "test:unit:timed": "npm run rebuild:node && node scripts/run-unit-tests-with-timeout.js",
-    "test:e2e": "npm run build:apple-vision-ocr && npm run build:active-window-detector && npm run build:rg-bundle && npm run react:build:dashboard && npm run rebuild:electron && playwright test",
+    "test:e2e": "npm run prepare:runtime && npm run rebuild:electron && playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:all": "npm run test && npm run test:e2e && npm run test:unit:timed",
-    "pre-dist:win": "npm run css:build && npm run react:build:dashboard",
-    "dist:win": "npm run clean && npm run css:build && electron-builder --win --x64 --arm64",
-    "pre-dist:win:x64": "npm run css:build && npm run react:build:dashboard",
-    "dist:win:x64": "npm run clean && npm run css:build && electron-builder --win --x64",
-    "pre-dist:win:arm64": "npm run css:build && npm run react:build:dashboard",
-    "dist:win:arm64": "npm run clean && npm run css:build && electron-builder --win --arm64"
+    "test:all": "npm run test && npm run test:e2e && npm run test:unit:timed"
   },
   "repository": "https://github.com/familiar-software/familiar",
   "keywords": [
@@ -65,14 +67,6 @@
     ],
     "extraResources": [
       {
-        "from": "scripts/bin/familiar-ocr-helper",
-        "to": "familiar-ocr-helper"
-      },
-      {
-        "from": "scripts/bin/list-on-screen-apps-helper",
-        "to": "list-on-screen-apps-helper"
-      },
-      {
         "from": "scripts/bin/rg",
         "to": "rg"
       }
@@ -87,28 +81,18 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
-      "icon": "build/icon.icns"
-    },
-    "dmg": {
-      "window": {
-        "width": 650,
-        "height": 250
-      },
-      "contents": [
+      "icon": "build/icon.icns",
+      "extraResources": [
         {
-          "x": 180,
-          "y": 170,
-          "type": "file"
+          "from": "scripts/bin/familiar-ocr-helper",
+          "to": "familiar-ocr-helper"
         },
         {
-          "x": 380,
-          "y": 170,
-          "type": "link",
-          "path": "/Applications"
+          "from": "scripts/bin/list-on-screen-apps-helper",
+          "to": "list-on-screen-apps-helper"
         }
       ]
     },
-    "generateUpdatesFilesForAllChannels": true,
     "win": {
       "target": [
         {
@@ -131,8 +115,34 @@
       "publisherName": [
         "Familiar Software"
       ],
-      "verifyUpdateCodeSignature": false
+      "verifyUpdateCodeSignature": false,
+      "extraResources": [
+        {
+          "from": "scripts/bin/familiar-windows-ocr-helper.exe",
+          "to": "familiar-windows-ocr-helper.exe"
+        }
+      ]
     },
+    "dmg": {
+      "window": {
+        "width": 650,
+        "height": 250
+      },
+      "contents": [
+        {
+          "x": 180,
+          "y": 170,
+          "type": "file"
+        },
+        {
+          "x": 380,
+          "y": 170,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "generateUpdatesFilesForAllChannels": true,
     "nsis": {
       "oneClick": false,
       "perMachine": false,

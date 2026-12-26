@@ -26,32 +26,39 @@ function getSensitiveFeatureCapabilities(options = {}) {
 
   const isDarwin = platform === 'darwin';
   const isLinux = platform === 'linux';
-  const supportsMacRuntime = isDarwin || isE2E;
+  const isWindows = platform === 'win32';
+  const supportsDesktopRuntime = isDarwin || isWindows || isE2E;
 
   return {
     platform,
     isE2E,
     features: {
       [SENSITIVE_FEATURES.APP_RUNTIME]: createFeatureState({
-        supported: supportsMacRuntime,
+        supported: supportsDesktopRuntime,
         reasonSupported: isDarwin
           ? 'App runtime is supported on macOS.'
-          : 'E2E mode permits non-macOS runtime for tests.',
-        reasonUnsupported: 'Familiar desktop app currently supports macOS only.'
+          : isWindows
+            ? 'App runtime is supported on Windows.'
+            : 'E2E mode permits non-macOS runtime for tests.',
+        reasonUnsupported: 'Familiar desktop app currently supports macOS and Windows.'
       }),
       [SENSITIVE_FEATURES.SCREEN_CAPTURE]: createFeatureState({
-        supported: supportsMacRuntime,
+        supported: supportsDesktopRuntime,
         reasonSupported: isDarwin
           ? 'Screen capture is supported on macOS.'
-          : 'E2E mode permits capture setup on non-macOS for tests.',
-        reasonUnsupported: 'Screen capture is unavailable outside macOS.'
+          : isWindows
+            ? 'Screen capture is supported on Windows.'
+            : 'E2E mode permits capture setup on non-macOS for tests.',
+        reasonUnsupported: 'Screen capture is unavailable outside macOS and Windows.'
       }),
       [SENSITIVE_FEATURES.SCREEN_RECORDING_PERMISSION]: createFeatureState({
-        supported: supportsMacRuntime,
+        supported: supportsDesktopRuntime,
         reasonSupported: isDarwin
           ? 'Screen Recording permission checks are available on macOS.'
-          : 'E2E mode provides simulated Screen Recording permission checks.',
-        reasonUnsupported: 'Screen Recording permission checks are only available on macOS.'
+          : isWindows
+            ? 'Screen Recording is permitted by default on Windows.'
+            : 'E2E mode provides simulated Screen Recording permission checks.',
+        reasonUnsupported: 'Screen Recording permission checks are only available on macOS and Windows.'
       }),
       [SENSITIVE_FEATURES.SCREEN_RECORDING_SETTINGS]: createFeatureState({
         supported: isDarwin,
@@ -59,9 +66,11 @@ function getSensitiveFeatureCapabilities(options = {}) {
         reasonUnsupported: 'Screen Recording settings are only available on macOS.'
       }),
       [SENSITIVE_FEATURES.TRAY]: createFeatureState({
-        supported: isDarwin,
-        reasonSupported: 'Tray integration is available on macOS.',
-        reasonUnsupported: 'Tray integration is currently limited to macOS.'
+        supported: isDarwin || isWindows,
+        reasonSupported: isDarwin
+          ? 'Tray integration is available on macOS.'
+          : 'Tray integration is available on Windows.',
+        reasonUnsupported: 'Tray integration is currently limited to macOS and Windows.'
       }),
       [SENSITIVE_FEATURES.TRAY_TEMPLATE_IMAGE]: createFeatureState({
         supported: isDarwin,
@@ -69,13 +78,17 @@ function getSensitiveFeatureCapabilities(options = {}) {
         reasonUnsupported: 'Tray template images are unsupported on this platform.'
       }),
       [SENSITIVE_FEATURES.LOGIN_ITEM_SETTINGS]: createFeatureState({
-        supported: isDarwin,
-        reasonSupported: 'Login item settings are available on macOS.',
-        reasonUnsupported: 'Login item settings are only available on macOS.'
+        supported: isDarwin || isWindows,
+        reasonSupported: isDarwin
+          ? 'Login item settings are available on macOS.'
+          : 'Login item settings are available on Windows.',
+        reasonUnsupported: 'Login item settings are only available on macOS and Windows.'
       }),
       [SENSITIVE_FEATURES.WINDOW_CLOSE_TO_TRAY]: createFeatureState({
-        supported: isDarwin,
-        reasonSupported: 'Window close-to-tray behavior is enabled on macOS.',
+        supported: isDarwin || isWindows,
+        reasonSupported: isDarwin
+          ? 'Window close-to-tray behavior is enabled on macOS.'
+          : 'Window close-to-tray behavior is enabled on Windows.',
         reasonUnsupported: 'Window close-to-tray behavior is unavailable on this platform.'
       }),
       [SENSITIVE_FEATURES.LINUX_CI_E2E_FLAGS]: createFeatureState({
